@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{{ post.title }}</h2>
+<p><small>By {{ post.author.username }} on {{ post.created_at }}</small></p>
+<p>{{ post.content }}</p>
+
+{% if user == post.author %}
+<form method="POST" action="{% url 'post_delete' post.id %}">
+    {% csrf_token %}
+    <button type="submit" style="color: red;">Delete Post</button>
+</form>
+{% endif %}
+
+<hr>
+<h3>Comments</h3>
+{% for comment in post.comments.all %}
+<div style="margin-left: 20px; border-left: 2px solid #eee; padding-left: 10px; margin-bottom: 10px;">
+    <strong>{{ comment.user.username }}</strong>
+    <small>{{ comment.created_at }}</small>
+    <p>{{ comment.text }}</p>
+</div>
+{% empty %}
+<p>No comments yet.</p>
+{% endfor %}
+
+{% if user.is_authenticated %}
+<h4>Add a Comment</h4>
+<form method="POST" action="{% url 'add_comment' post.id %}">
+    {% csrf_token %}
+    <textarea name="text" required></textarea><br>
+    <button type="submit">Post Comment</button>
+</form>
+{% else %}
+<p><a href="{% url 'login' %}">Login</a> to add a comment.</p>
+{% endif %}
+
+<p><a href="{% url 'post_list' %}">Back to list</a></p>
+{% endblock %}
